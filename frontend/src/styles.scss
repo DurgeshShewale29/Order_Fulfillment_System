@@ -1,4 +1,87 @@
-/* You can add global styles to this file, and also import other style files */
+@import '@angular/material/prebuilt-themes/purple-green.css';
 
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+/* Custom Modern Aesthetics - Dark Theme */
+:root {
+  --primary-color: #7b1fa2;
+  --secondary-color: #69f0ae;
+  --background-color: #121212;
+  --surface-color: #1e1e1e;
+  --text-primary: #ffffff;
+  --text-secondary: #b3b3b3;
+  --glass-bg: rgba(30, 30, 30, 0.7);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --error-color: #ff5252;
+}
+
+body {
+  margin: 0;
+  font-family: 'Inter', 'Roboto', 'Helvetica Neue', sans-serif;
+  background-color: var(--background-color);
+  color: var(--text-primary);
+  background-image: radial-gradient(circle at 15% 50%, rgba(123, 31, 162, 0.15), transparent 25%),
+                    radial-gradient(circle at 85% 30%, rgba(105, 240, 174, 0.1), transparent 25%);
+  min-height: 100vh;
+  background-attachment: fixed;
+}
+
+/* Glassmorphism Utilities */
+.glass-card {
+  background: var(--glass-bg);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.glass-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.7);
+}
+
+/* Typography */
+h1, h2, h3, h4, h5, h6 {
+  margin-top: 0;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+/* Material Overrides */
+.mat-mdc-card {
+  background: var(--surface-color) !important;
+  color: var(--text-primary) !important;
+}
+
+.mat-mdc-table {
+  background: transparent !important;
+}
+
+.mat-mdc-header-cell {
+  color: var(--secondary-color) !important;
+  font-weight: bold;
+}
+
+.mat-mdc-cell {
+  color: var(--text-primary) !important;
+}
+
+.mat-mdc-paginator {
+  background: transparent !important;
+  color: var(--text-primary) !important;
+}
+
+/* Layout Utilities */
+.container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-title {
+  font-size: 2rem;
+  margin-bottom: 24px;
+  background: linear-gradient(90deg, var(--secondary-color), #4dabf5);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}

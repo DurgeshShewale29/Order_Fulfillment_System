@@ -1,0 +1,68 @@
+<div class="container">
+  <div class="header-actions">
+    <h1 class="page-title">Order Management</h1>
+    <button class="btn-primary">
+      <span class="icon">➕</span> New Order
+    </button>
+  </div>
+
+  <div class="glass-card table-container">
+    <div class="loading-overlay" *ngIf="loading">
+      <div class="spinner"></div>
+    </div>
+
+    <table mat-table [dataSource]="dataSource" matSort>
+
+      <ng-container matColumnDef="orderNumber">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Order # </th>
+        <td mat-cell *matCellDef="let element"> <span class="badge order-number">{{ element.orderNumber }}</span> </td>
+      </ng-container>
+
+      <ng-container matColumnDef="customerName">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Customer </th>
+        <td mat-cell *matCellDef="let element"> {{ element.customerName }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="totalAmount">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Total Amount </th>
+        <td mat-cell *matCellDef="let element"> 
+          <strong>${{ element.totalAmount | number:'1.2-2' }}</strong> 
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Status </th>
+        <td mat-cell *matCellDef="let element"> 
+          <span class="status-badge" 
+                [class.pending]="element.status === 'PENDING'"
+                [class.confirmed]="element.status === 'CONFIRMED'"
+                [class.packed]="element.status === 'PACKED'"
+                [class.shipped]="element.status === 'SHIPPED'"
+                [class.delivered]="element.status === 'DELIVERED'"
+                [class.cancelled]="element.status === 'CANCELLED'"
+                [class.returned]="element.status === 'RETURNED'">
+            {{ element.status }}
+          </span>
+        </td>
+      </ng-container>
+
+      <ng-container matColumnDef="createdAt">
+        <th mat-header-cell *matHeaderCellDef mat-sort-header> Date </th>
+        <td mat-cell *matCellDef="let element"> {{ element.createdAt | date:'mediumDate' }} </td>
+      </ng-container>
+
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef> Actions </th>
+        <td mat-cell *matCellDef="let element">
+          <button class="icon-btn" title="View Details">👁️</button>
+          <button class="icon-btn" title="Update Status">📝</button>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
+    </table>
+
+    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" aria-label="Select page of orders"></mat-paginator>
+  </div>
+</div>

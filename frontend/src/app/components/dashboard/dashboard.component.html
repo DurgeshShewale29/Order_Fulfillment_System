@@ -1,0 +1,58 @@
+<div class="container">
+  <h1 class="page-title">Dashboard Overview</h1>
+
+  <div *ngIf="loading" class="loading-state">
+    <div class="spinner"></div>
+    <p>Loading analytics...</p>
+  </div>
+
+  <div *ngIf="error" class="error-banner">
+    {{ error }}
+  </div>
+
+  <div class="stats-grid" *ngIf="stats && !loading">
+    <div class="glass-card stat-card" routerLink="/orders">
+      <div class="stat-icon purple">📦</div>
+      <div class="stat-details">
+        <h3>Total Orders</h3>
+        <p class="stat-value">{{ stats.totalOrders }}</p>
+      </div>
+    </div>
+
+    <div class="glass-card stat-card" routerLink="/orders">
+      <div class="stat-icon yellow">⏳</div>
+      <div class="stat-details">
+        <h3>Pending Orders</h3>
+        <p class="stat-value">{{ stats.pendingOrders }}</p>
+      </div>
+    </div>
+
+    <div class="glass-card stat-card" routerLink="/inventory">
+      <div class="stat-icon blue">🏷️</div>
+      <div class="stat-details">
+        <h3>Total Products</h3>
+        <p class="stat-value">{{ stats.totalProducts }}</p>
+      </div>
+    </div>
+
+    <div class="glass-card stat-card" routerLink="/inventory">
+      <div class="stat-icon red">⚠️</div>
+      <div class="stat-details">
+        <h3>Low Stock Alerts</h3>
+        <p class="stat-value" [class.danger]="stats.lowStockAlerts > 0">{{ stats.lowStockAlerts }}</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="quick-actions" *ngIf="!loading">
+    <h2>Quick Actions</h2>
+    <div class="actions-grid">
+      <button class="glass-card action-btn" routerLink="/orders">
+        <span class="icon">➕</span> Create Order
+      </button>
+      <button class="glass-card action-btn" routerLink="/inventory">
+        <span class="icon">📦</span> Receive Stock
+      </button>
+    </div>
+  </div>
+</div>
