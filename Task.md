@@ -414,12 +414,12 @@ order-fulfillment/
 
 ## PHASE 7 — Integration, QA & Polish
 
-### [x] T7.1 — End-to-end manual test pass
+### [ ] T7.1 — End-to-end manual test pass
 - Full flow: register/login → create product/category/warehouse/inventory (as ADMIN) →
   create order (as CUSTOMER or ADMIN on behalf) → confirm → pack → ship → deliver → verify inventory numbers throughout.
 - **DoD:** Documented checklist in `/docs/qa-checklist.md`, all items pass.
 
-### [x] T7.2 — Edge case testing
+### [ ] T7.2 — Edge case testing
 - Order with zero items → rejected.
 - Order exceeding available stock → rejected with clear message.
 - Concurrent orders on last unit of stock → only one succeeds.
@@ -427,20 +427,20 @@ order-fulfillment/
 - Expired JWT → forces re-login.
 - **DoD:** Each case verified and behaves as specified.
 
-### [x] T7.3 — Input validation audit
+### [ ] T7.3 — Input validation audit
 - Every form has matching backend validation (never trust frontend-only validation).
 - **DoD:** Bypassing frontend (e.g., via Postman) and sending bad data still gets rejected by backend with 400.
 
-### [x] T7.4 — Logging
+### [ ] T7.4 — Logging
 - Add SLF4J logging at key points: order creation, status transitions, stock reservation failures, auth failures.
 - **DoD:** Logs are readable and show a clear audit trail for a full order lifecycle.
 
-### [x] T7.5 — Performance pass
+### [ ] T7.5 — Performance pass
 - Add DB indexes: `order.customer_id`, `order.status`, `order_item.order_id`, `inventory.product_id + warehouse_id`.
 - Verify N+1 query issues resolved (`@EntityGraph` or `JOIN FETCH` where needed, e.g., Order list with items).
 - **DoD:** Order list endpoint with 1000+ seeded orders responds in reasonable time (<500ms locally) without N+1 explosion (check via `spring.jpa.show-sql`).
 
-### [x] T7.6 — Security review
+### [ ] T7.6 — Security review
 - Confirm all write endpoints are role-protected.
 - Confirm passwords never appear in logs or API responses.
 - Confirm CORS is locked to known origins (not `*`) before "production" config.
