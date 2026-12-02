@@ -13,8 +13,13 @@ RUN mvn clean package -DskipTests
 FROM eclipse-temurin:17-jre-jammy
 WORKDIR /app
 
+# Run as an unprivileged user
+RUN groupadd --system app && useradd --system --gid app --no-create-home app
+
 # Copy the built jar from the build stage
 COPY --from=build /app/target/backend-0.0.1-SNAPSHOT.jar app.jar
+
+USER app
 
 # Expose the application port
 EXPOSE 8080

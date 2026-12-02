@@ -14,14 +14,14 @@ import { CategoryListComponent } from './components/category-list/category-list.
 export const routes: Routes = [
   { path: 'login', component: LoginComponent },
   { path: 'register', component: RegisterComponent },
-  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard] },
-  { path: 'inventory', component: InventoryComponent, canActivate: [authGuard] },
+  { path: 'dashboard', component: DashboardComponent, canActivate: [authGuard], data: { roles: ['ADMIN', 'STAFF'] } },
+  { path: 'inventory', component: InventoryComponent, canActivate: [authGuard], data: { roles: ['ADMIN', 'STAFF'] } },
   { path: 'orders', component: OrdersComponent, canActivate: [authGuard] },
   { path: 'orders/create', component: OrderCreateComponent, canActivate: [authGuard] },
   { path: 'products', component: ProductListComponent, canActivate: [authGuard] },
-  { path: 'customers', component: CustomerListComponent, canActivate: [authGuard] },
-  { path: 'warehouses', component: WarehouseListComponent, canActivate: [authGuard] },
-  { path: 'categories', component: CategoryListComponent, canActivate: [authGuard] },
+  { path: 'customers', component: CustomerListComponent, canActivate: [authGuard], data: { roles: ['ADMIN', 'STAFF'] } },
+  { path: 'warehouses', component: WarehouseListComponent, canActivate: [authGuard], data: { roles: ['ADMIN', 'STAFF'] } },
+  { path: 'categories', component: CategoryListComponent, canActivate: [authGuard], data: { roles: ['ADMIN', 'STAFF'] } },
   { path: '', redirectTo: '/dashboard', pathMatch: 'full' },
   { path: '**', redirectTo: '/dashboard' }
 ];

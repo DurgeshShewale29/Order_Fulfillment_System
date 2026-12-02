@@ -72,6 +72,45 @@ class InventoryServiceTest {
     }
 
     @Test
+    void adjustInventory_addsStock() {
+        when(inventoryRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(mockInventory));
+        when(inventoryRepository.save(mockInventory)).thenReturn(mockInventory);
+
+        var adjustment = new com.orderfulfillment.dto.InventoryAdjustmentDto();
+        adjustment.setDelta(5);
+        inventoryService.adjustInventory(1L, adjustment);
+
+        assertEquals(55, mockInventory.getQuantityAvailable());
+    }
+
+    @Test
+    void adjustInventory_canRemoveStockDownToTheReservedQuantity() {
+        when(inventoryRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(mockInventory));
+        when(inventoryRepository.save(mockInventory)).thenReturn(mockInventory);
+
+        var adjustment = new com.orderfulfillment.dto.InventoryAdjustmentDto();
+        adjustment.setDelta(-40); // 50 -> 10, exactly the 10 reserved
+        inventoryService.adjustInventory(1L, adjustment);
+
+        assertEquals(10, mockInventory.getQuantityAvailable());
+    }
+
+    @Test
+    void adjustInventory_rejectsGoingBelowReservedStock() {
+        when(inventoryRepository.findByIdForUpdate(1L)).thenReturn(Optional.of(mockInventory));
+
+        var adjustment = new com.orderfulfillment.dto.InventoryAdjustmentDto();
+        adjustment.setDelta(-41); // would leave 9, below the 10 reserved for open orders
+
+        RuntimeException ex = assertThrows(RuntimeException.class,
+                () -> inventoryService.adjustInventory(1L, adjustment));
+
+        assertTrue(ex.getMessage().contains("10 units reserved"));
+        assertEquals(50, mockInventory.getQuantityAvailable());
+        verify(inventoryRepository, never()).save(any());
+    }
+
+    @Test
     void commitStock_Success() {
         when(inventoryRepository.findByProductIdAndWarehouseIdForUpdate(1L, 1L))
             .thenReturn(Optional.of(mockInventory));

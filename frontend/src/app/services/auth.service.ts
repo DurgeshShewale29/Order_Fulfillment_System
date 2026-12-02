@@ -44,13 +44,33 @@ export class AuthService {
     return localStorage.getItem('token');
   }
 
+  /** Signed in means a token AND the matching user record; one without the other is a broken session. */
   isAuthenticated(): boolean {
-    return !!this.getToken();
+    return !!this.getToken() && !!this.currentUser();
   }
 
   hasRole(role: string): boolean {
     const user = this.currentUser();
     return user ? user.role === role : false;
+  }
+
+  /** Only ADMIN can create/edit products, categories and warehouses. */
+  isAdmin(): boolean {
+    return this.hasRole('ADMIN');
+  }
+
+  /** ADMIN and STAFF can manage inventory and customers. */
+  isStaff(): boolean {
+    return this.hasRole('ADMIN') || this.hasRole('STAFF');
+  }
+
+  isCustomer(): boolean {
+    return this.hasRole('CUSTOMER');
+  }
+
+  /** Where a user lands after login or when they hit a page their role can't see. */
+  homeRoute(): string {
+    return this.isCustomer() ? '/orders' : '/dashboard';
   }
 
   private setSession(authResult: AuthResponse) {
@@ -61,6 +81,15 @@ export class AuthService {
 
   private getUserFromStorage(): AuthResponse | null {
     const userStr = localStorage.getItem('user');
-    return userStr ? JSON.parse(userStr) : null;
+    if (!userStr) return null;
+    try {
+      const user = JSON.parse(userStr) as AuthResponse;
+      return user && typeof user.role === 'string' ? user : null;
+    } catch {
+      // Corrupt storage must not take the whole app down at startup.
+      localStorage.removeItem('user');
+      localStorage.removeItem('token');
+      return null;
+    }
   }
 }

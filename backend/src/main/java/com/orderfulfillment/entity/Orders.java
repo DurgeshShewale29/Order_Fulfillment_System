@@ -39,6 +39,12 @@ public class Orders {
 
     private LocalDateTime updatedAt;
 
+    @Column(length = 255)
+    private String cancellationReason;
+
+    @Column(length = 255)
+    private String shippingAddress;
+
     @OneToMany(mappedBy = "order", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
     private List<OrderItem> items = new ArrayList<>();

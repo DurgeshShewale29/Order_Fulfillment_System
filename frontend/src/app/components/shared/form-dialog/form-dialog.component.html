@@ -1,0 +1,52 @@
+<h2 mat-dialog-title>{{ data.title }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content>
+    <ng-container *ngFor="let field of data.fields">
+
+      <label class="checkbox-row" *ngIf="field.type === 'checkbox'">
+        <input type="checkbox" [formControlName]="field.key">
+        <span>{{ field.label }}</span>
+      </label>
+
+      <div class="form-group" *ngIf="field.type !== 'checkbox'">
+        <label [for]="field.key">{{ field.label }}</label>
+
+        <textarea *ngIf="field.type === 'textarea'"
+                  [id]="field.key" rows="3"
+                  [formControlName]="field.key"
+                  [placeholder]="field.placeholder ?? ''"></textarea>
+
+        <select *ngIf="field.type === 'select'"
+                [id]="field.key"
+                [formControlName]="field.key">
+          <option [ngValue]="null">Select…</option>
+          <option *ngFor="let option of field.options" [ngValue]="option.value">{{ option.label }}</option>
+        </select>
+
+        <input *ngIf="field.type === 'number'"
+               type="number" [id]="field.key"
+               [formControlName]="field.key"
+               [step]="field.step ?? 'any'"
+               [placeholder]="field.placeholder ?? ''">
+
+        <input *ngIf="!field.type || field.type === 'text'"
+               type="text" [id]="field.key"
+               [formControlName]="field.key"
+               [placeholder]="field.placeholder ?? ''">
+
+        <small class="error" *ngIf="form.get(field.key)?.invalid && form.get(field.key)?.touched">
+          {{ errorFor(field) }}
+        </small>
+      </div>
+
+    </ng-container>
+
+    <p class="server-error" role="alert" *ngIf="serverError">{{ serverError }}</p>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button type="button" class="dialog-btn" mat-dialog-close [disabled]="saving">Cancel</button>
+    <button type="submit" class="dialog-btn primary" [disabled]="saving">{{ saving ? 'Saving…' : data.submitLabel }}</button>
+  </mat-dialog-actions>
+</form>

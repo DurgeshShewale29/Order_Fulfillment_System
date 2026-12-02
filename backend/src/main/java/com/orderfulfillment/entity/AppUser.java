@@ -29,4 +29,9 @@ public class AppUser {
 
     @Enumerated(EnumType.STRING)
     private Role role;
+
+    // Links a CUSTOMER login to the customer record whose orders it may see and place.
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "customer_id", unique = true)
+    private Customer customer;
 }

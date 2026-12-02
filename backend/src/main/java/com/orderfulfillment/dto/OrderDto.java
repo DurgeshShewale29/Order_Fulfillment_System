@@ -15,5 +15,7 @@ public class OrderDto {
     private OrderStatus status;
     private BigDecimal totalAmount;
     private LocalDateTime createdAt;
+    private String cancellationReason;
+    private String shippingAddress;
     private List<OrderItemDto> items;
 }

@@ -49,13 +49,16 @@ class OrderServiceTest {
 
         mockProduct = new Product();
         mockProduct.setId(1L);
+        mockProduct.setName("Widget");
         mockProduct.setPrice(new BigDecimal("10.00"));
+        mockProduct.setActive(true);
     }
 
     @Test
     void createOrder_Success() {
         OrderCreateRequest request = new OrderCreateRequest();
         request.setCustomerId(1L);
+        request.setShippingAddress("  1 Test Street  ");
         
         OrderCreateRequest.OrderItemRequest itemReq = new OrderCreateRequest.OrderItemRequest();
         itemReq.setProductId(1L);
@@ -75,9 +78,31 @@ class OrderServiceTest {
         assertNotNull(response);
         assertEquals(OrderStatus.PENDING.name(), response.getStatus().toString());
         assertEquals(new BigDecimal("20.00"), response.getTotalAmount());
+        // The address is kept (trimmed) rather than silently dropped.
+        assertEquals("1 Test Street", response.getShippingAddress());
         
         // Verify inventory reservation was called
         verify(inventoryService, times(1)).reserveStock(eq(1L), anyLong(), eq(2));
         verify(ordersRepository, times(1)).save(any(Orders.class));
+    }
+
+    @Test
+    void createOrder_rejectsInactiveProductsWithoutReservingStock() {
+        mockProduct.setActive(false);
+
+        OrderCreateRequest request = new OrderCreateRequest();
+        request.setCustomerId(1L);
+        request.setShippingAddress("1 Test Street");
+        OrderCreateRequest.OrderItemRequest itemReq = new OrderCreateRequest.OrderItemRequest();
+        itemReq.setProductId(1L);
+        itemReq.setQuantity(1);
+        request.setItems(List.of(itemReq));
+
+        when(customerRepository.findById(1L)).thenReturn(Optional.of(mockCustomer));
+        when(productRepository.findById(1L)).thenReturn(Optional.of(mockProduct));
+
+        assertThrows(com.orderfulfillment.exception.BadRequestException.class, () -> orderService.createOrder(request));
+        verifyNoInteractions(inventoryService);
+        verify(ordersRepository, never()).save(any(Orders.class));
     }
 }

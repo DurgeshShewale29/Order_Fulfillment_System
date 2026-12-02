@@ -1,1 +1,20 @@
-<p>create-shipment-dialog works!</p>
+<h2 mat-dialog-title>Ship order {{ data.orderNumber }}</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <mat-dialog-content>
+    <div class="form-group">
+      <label for="carrier">Carrier</label>
+      <input id="carrier" type="text" formControlName="carrier" placeholder="e.g. UPS, FedEx">
+    </div>
+
+    <div class="form-group">
+      <label for="trackingNumber">Tracking number</label>
+      <input id="trackingNumber" type="text" formControlName="trackingNumber" placeholder="e.g. 1Z999AA10123456784">
+    </div>
+  </mat-dialog-content>
+
+  <mat-dialog-actions align="end">
+    <button type="button" class="dialog-btn" mat-dialog-close>Cancel</button>
+    <button type="submit" class="dialog-btn primary" [disabled]="form.invalid">Create shipment</button>
+  </mat-dialog-actions>
+</form>

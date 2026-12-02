@@ -21,6 +21,12 @@ public class InventoryService {
         if (productId != null && warehouseId != null) {
             return inventoryRepository.findByProductIdAndWarehouseId(productId, warehouseId);
         }
+        if (productId != null) {
+            return inventoryRepository.findByProductId(productId);
+        }
+        if (warehouseId != null) {
+            return inventoryRepository.findByWarehouseId(warehouseId);
+        }
         return inventoryRepository.findAll();
     }
 
@@ -30,12 +36,18 @@ public class InventoryService {
 
     @Transactional
     public Inventory adjustInventory(Long id, InventoryAdjustmentDto adjustment) {
-        Inventory inventory = inventoryRepository.findById(id)
+        // Locked like reserve/commit/release, so an adjustment cannot overwrite a concurrent reservation.
+        Inventory inventory = inventoryRepository.findByIdForUpdate(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Inventory record not found"));
         
         int newQuantity = inventory.getQuantityAvailable() + adjustment.getDelta();
         if (newQuantity < 0) {
             throw new InsufficientStockException("Cannot adjust inventory below 0");
+        }
+        if (newQuantity < inventory.getReservedQuantity()) {
+            // Reserved units belong to open orders and will be committed when those ship.
+            throw new InsufficientStockException("Cannot adjust inventory below the "
+                    + inventory.getReservedQuantity() + " units reserved for open orders");
         }
         
         inventory.setQuantityAvailable(newQuantity);

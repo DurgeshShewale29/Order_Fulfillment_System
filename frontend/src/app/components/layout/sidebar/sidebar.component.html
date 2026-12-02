@@ -1,44 +1,42 @@
-<aside class="sidebar glass-card">
-  <div class="sidebar-header">
-    <span class="logo-icon">📦</span>
-    <h2>OrderCore</h2>
+<aside class="sidebar">
+  <div class="brand">
+    <span class="mark">OC</span>
+    <span class="brand-name">OrderCore</span>
   </div>
 
-  <div class="user-profile" *ngIf="authService.currentUser() as user">
-    <div class="avatar">{{ user.username.charAt(0).toUpperCase() }}</div>
-    <div class="user-info">
+  <div class="user" *ngIf="authService.currentUser() as user">
+    <span class="avatar">{{ user.username.charAt(0).toUpperCase() }}</span>
+    <span class="user-text">
       <span class="name">{{ user.username }}</span>
-      <span class="role">{{ user.role }}</span>
-    </div>
+      <span class="role">{{ user.role | titlecase }}</span>
+    </span>
   </div>
 
-  <nav class="sidebar-nav">
-    <a routerLink="/dashboard" routerLinkActive="active" class="nav-item">
-      <span class="icon">📊</span> Dashboard
+  <nav class="nav">
+    <a *ngIf="authService.isStaff()" routerLink="/dashboard" routerLinkActive="active">
+      <span class="material-icons" aria-hidden="true">dashboard</span> Dashboard
     </a>
-    <a routerLink="/orders" routerLinkActive="active" class="nav-item">
-      <span class="icon">🛒</span> Orders
+    <a routerLink="/orders" routerLinkActive="active">
+      <span class="material-icons" aria-hidden="true">receipt_long</span> Orders
     </a>
-    <a routerLink="/inventory" routerLinkActive="active" class="nav-item">
-      <span class="icon">📦</span> Inventory
+    <a *ngIf="authService.isStaff()" routerLink="/inventory" routerLinkActive="active">
+      <span class="material-icons" aria-hidden="true">inventory_2</span> Inventory
     </a>
-    <a routerLink="/products" routerLinkActive="active" class="nav-item">
-      <span class="icon">🏷️</span> Products
+    <a routerLink="/products" routerLinkActive="active">
+      <span class="material-icons" aria-hidden="true">sell</span> Products
     </a>
-    <a routerLink="/customers" routerLinkActive="active" class="nav-item">
-      <span class="icon">👥</span> Customers
+    <a *ngIf="authService.isStaff()" routerLink="/customers" routerLinkActive="active">
+      <span class="material-icons" aria-hidden="true">group</span> Customers
     </a>
-    <a routerLink="/categories" routerLinkActive="active" class="nav-item">
-      <span class="icon">📂</span> Categories
+    <a *ngIf="authService.isStaff()" routerLink="/categories" routerLinkActive="active">
+      <span class="material-icons" aria-hidden="true">folder</span> Categories
     </a>
-    <a routerLink="/warehouses" routerLinkActive="active" class="nav-item">
-      <span class="icon">🏢</span> Warehouses
+    <a *ngIf="authService.isStaff()" routerLink="/warehouses" routerLinkActive="active">
+      <span class="material-icons" aria-hidden="true">warehouse</span> Warehouses
     </a>
   </nav>
 
-  <div class="sidebar-footer">
-    <button class="logout-btn" (click)="logout()">
-      <span class="icon">🚪</span> Logout
-    </button>
-  </div>
+  <button class="sign-out" (click)="logout()">
+    <span class="material-icons" aria-hidden="true">logout</span> Sign out
+  </button>
 </aside>

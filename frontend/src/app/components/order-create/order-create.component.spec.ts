@@ -1,6 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
-import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { testProviders } from '../../../testing/test-providers';
 import { OrderCreateComponent } from './order-create.component';
 import { OrderService } from '../../services/order.service';
 import { CustomerService } from '../../services/customer.service';
@@ -13,12 +13,13 @@ describe('OrderCreateComponent Form Validation', () => {
 
   beforeEach(async () => {
     const mockCustomerService = { getAllCustomers: jasmine.createSpy().and.returnValue(of([])) };
-    const mockProductService = { getAllProducts: jasmine.createSpy().and.returnValue(of([])) };
+    const mockProductService = { getProducts: jasmine.createSpy().and.returnValue(of({ content: [] })) };
     const mockOrderService = { createOrder: jasmine.createSpy() };
 
     await TestBed.configureTestingModule({
-      imports: [ReactiveFormsModule, HttpClientTestingModule, OrderCreateComponent],
+      imports: [ReactiveFormsModule, OrderCreateComponent],
       providers: [
+        ...testProviders,
         { provide: CustomerService, useValue: mockCustomerService },
         { provide: ProductService, useValue: mockProductService },
         { provide: OrderService, useValue: mockOrderService }

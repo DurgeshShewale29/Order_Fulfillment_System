@@ -13,3 +13,8 @@ target/
 
 # Environment
 .env
+
+# Local run output
+backend-run.log
+backend-run.err
+*.log

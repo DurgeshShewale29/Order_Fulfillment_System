@@ -1,59 +1,68 @@
-<div class="page-container">
-  <div class="page-header">
-    <h2>Create New Order</h2>
-    <button class="btn-secondary" routerLink="/orders">Cancel</button>
-  </div>
+<div class="page">
+  <header class="page-header">
+    <h1>New order</h1>
+    <a class="btn btn-secondary" routerLink="/orders">Back to orders</a>
+  </header>
 
-  <div class="glass-card form-container">
-    <form [formGroup]="orderForm" (ngSubmit)="onSubmit()">
-      
-      <div class="form-section">
-        <h3>Customer Details</h3>
-        <div class="form-group">
-          <label for="customerId">Customer</label>
-          <select id="customerId" formControlName="customerId">
-            <option value="" disabled selected>Select a customer</option>
-            <option *ngFor="let c of customers" [value]="c.id">{{c.name}} ({{c.email}})</option>
-          </select>
-        </div>
+  <form class="panel form-card" [formGroup]="orderForm" (ngSubmit)="onSubmit()">
+    <section class="section">
+      <h2>Customer</h2>
 
-        <div class="form-group">
-          <label for="shippingAddress">Shipping Address</label>
-          <textarea id="shippingAddress" formControlName="shippingAddress" rows="3" placeholder="Enter delivery address..."></textarea>
-        </div>
+      <div class="form-group" *ngIf="!isCustomer">
+        <label for="customerId">Customer</label>
+        <select id="customerId" formControlName="customerId">
+          <option value="" disabled selected>Select a customer</option>
+          <option *ngFor="let c of customers" [value]="c.id">{{ c.name }} ({{ c.email }})</option>
+        </select>
       </div>
 
-      <div class="form-section">
-        <div class="section-header">
-          <h3>Order Items</h3>
-          <button type="button" class="btn-secondary small" (click)="addItem()">+ Add Item</button>
-        </div>
+      <p class="ordering-as" *ngIf="isCustomer">
+        <span *ngIf="ownCustomer; else pendingOrNoAccount">Ordering as <strong>{{ ownCustomer.name }}</strong></span>
+        <ng-template #pendingOrNoAccount>
+          <span *ngIf="ownCustomerLoading; else noAccount">Loading your account…</span>
+        </ng-template>
+        <ng-template #noAccount>Your account is not linked to a customer record. Contact an administrator.</ng-template>
+      </p>
 
-        <div formArrayName="items" class="items-list">
-          <div *ngFor="let item of items.controls; let i=index" [formGroupName]="i" class="item-row">
-            <div class="form-group flex-2">
-              <select formControlName="productId">
-                <option value="" disabled selected>Select Product</option>
-                <option *ngFor="let p of products" [value]="p.id">{{p.name}} - {{p.price | currency}}</option>
-              </select>
-            </div>
-            
-            <div class="form-group flex-1">
-              <input type="number" formControlName="quantity" placeholder="Qty" min="1">
-            </div>
-
-            <button type="button" class="btn-icon delete" (click)="removeItem(i)" *ngIf="items.length > 1">🗑️</button>
-          </div>
-        </div>
+      <div class="form-group">
+        <label for="shippingAddress">Shipping address</label>
+        <textarea id="shippingAddress" formControlName="shippingAddress" rows="3" placeholder="Street, city, postal code"></textarea>
       </div>
+    </section>
 
-      <div class="form-actions">
-        <button type="submit" class="btn-primary" [disabled]="orderForm.invalid || isSubmitting">
-          <span *ngIf="!isSubmitting">Submit Order</span>
-          <span *ngIf="isSubmitting" class="spinner"></span>
+    <section class="section">
+      <div class="section-head">
+        <h2>Items</h2>
+        <button type="button" class="btn btn-secondary" (click)="addItem()">
+          <span class="material-icons" aria-hidden="true">add</span> Add item
         </button>
       </div>
 
-    </form>
-  </div>
+      <div formArrayName="items" class="items">
+        <div *ngFor="let item of items.controls; let i = index" [formGroupName]="i" class="item-row">
+          <div class="form-group product">
+            <label>Product</label>
+            <select formControlName="productId">
+              <option value="" disabled selected>Select a product</option>
+              <option *ngFor="let p of products" [value]="p.id">{{ p.name }} — {{ p.price | currency }}</option>
+            </select>
+          </div>
+          <div class="form-group qty">
+            <label>Qty</label>
+            <input type="number" formControlName="quantity" min="1">
+          </div>
+          <button type="button" class="icon-btn delete" title="Remove item" aria-label="Remove item" (click)="removeItem(i)" *ngIf="items.length > 1">
+            <span class="material-icons" aria-hidden="true">delete</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <div class="actions">
+      <button type="submit" class="btn btn-primary" [disabled]="orderForm.invalid || isSubmitting">
+        <span *ngIf="!isSubmitting">Place order</span>
+        <span *ngIf="isSubmitting" class="spinner"></span>
+      </button>
+    </div>
+  </form>
 </div>

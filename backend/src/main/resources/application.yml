@@ -1,21 +1,29 @@
 spring:
-  datasource:
-    url: jdbc:h2:mem:order_fulfillment_db;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
-    username: sa
-    password: 
-    driver-class-name: org.h2.Driver
-  h2:
-    console:
-      enabled: true
-      path: /h2-console
+  profiles:
+    # Local runs use the in-memory H2 database and seeded demo users. Docker/production sets
+    # SPRING_PROFILES_ACTIVE=prod (see docker-compose.yml).
+    default: dev
   jpa:
     hibernate:
       ddl-auto: update
-    show-sql: true
     properties:
       hibernate:
-        dialect: org.hibernate.dialect.H2Dialect
         format_sql: true
+  data:
+    web:
+      pageable:
+        max-page-size: 100
 
 server:
   port: 8080
+
+app:
+  jwt:
+    # Required outside the dev profile; must be at least 32 bytes.
+    secret: ${JWT_SECRET:}
+    expiration-ms: 86400000
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:4200}
+  bootstrap:
+    # Prod only: creates the first ADMIN ("admin") when the user table is empty.
+    admin-password: ${BOOTSTRAP_ADMIN_PASSWORD:}

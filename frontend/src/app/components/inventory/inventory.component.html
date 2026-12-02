@@ -1,12 +1,12 @@
-<div class="container">
-  <div class="header-actions">
-    <h1 class="page-title">Inventory Management</h1>
-    <button class="btn-secondary">
-      <span class="icon">🔄</span> Refresh
+<div class="page">
+  <header class="page-header">
+    <h1>Inventory</h1>
+    <button class="btn btn-secondary" (click)="loadInventory()" [disabled]="loading">
+      <span class="material-icons" aria-hidden="true">refresh</span> Refresh
     </button>
-  </div>
+  </header>
 
-  <div class="glass-card table-container">
+  <div class="panel table-container">
     <div class="loading-overlay" *ngIf="loading">
       <div class="spinner"></div>
     </div>
@@ -15,7 +15,7 @@
 
       <ng-container matColumnDef="sku">
         <th mat-header-cell *matHeaderCellDef mat-sort-header> SKU </th>
-        <td mat-cell *matCellDef="let element"> <span class="badge sku">{{ element.product?.sku }}</span> </td>
+        <td mat-cell *matCellDef="let element"> <span class="code">{{ element.product?.sku }}</span> </td>
       </ng-container>
 
       <ng-container matColumnDef="productName">
@@ -43,19 +43,16 @@
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef> Status </th>
         <td mat-cell *matCellDef="let element"> 
-          <span class="status-badge" 
-                [class.in-stock]="(element.quantityAvailable - element.reservedQuantity) > 10"
-                [class.low-stock]="(element.quantityAvailable - element.reservedQuantity) > 0 && (element.quantityAvailable - element.reservedQuantity) <= 10"
-                [class.out-of-stock]="(element.quantityAvailable - element.reservedQuantity) <= 0">
-            {{ (element.quantityAvailable - element.reservedQuantity) > 10 ? 'In Stock' : ((element.quantityAvailable - element.reservedQuantity) > 0 ? 'Low Stock' : 'Out of Stock') }}
-          </span>
+          <span class="status-badge" [ngClass]="stockLevel(element).css">{{ stockLevel(element).label }}</span>
         </td>
       </ng-container>
 
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef> Actions </th>
         <td mat-cell *matCellDef="let element">
-          <button class="icon-btn" title="Adjust Stock">✏️</button>
+          <button class="icon-btn" title="Adjust stock" aria-label="Adjust stock" (click)="adjustStock(element)">
+            <span class="material-icons" aria-hidden="true">edit</span>
+          </button>
         </td>
       </ng-container>
 

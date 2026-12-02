@@ -1,21 +1,29 @@
-<div class="container">
-  <div class="header-actions">
-    <h1 class="page-title">Order Management</h1>
-    <button class="btn-primary">
-      <span class="icon">➕</span> New Order
-    </button>
+<div class="page">
+  <header class="page-header">
+    <h1>Orders</h1>
+    <a class="btn btn-primary" routerLink="/orders/create">
+      <span class="material-icons" aria-hidden="true">add</span> New order
+    </a>
+  </header>
+
+  <div class="filters">
+    <label for="status-filter">Status</label>
+    <select id="status-filter" #statusSelect (change)="onStatusFilter(statusSelect.value)">
+      <option value="">All</option>
+      <option *ngFor="let s of statuses" [value]="s">{{ s | titlecase }}</option>
+    </select>
   </div>
 
-  <div class="glass-card table-container">
+  <div class="panel table-container">
     <div class="loading-overlay" *ngIf="loading">
       <div class="spinner"></div>
     </div>
 
-    <table mat-table [dataSource]="dataSource" matSort>
+    <table mat-table [dataSource]="orders" matSort (matSortChange)="onSort($event)" matSortActive="createdAt" matSortDirection="desc" matSortDisableClear>
 
       <ng-container matColumnDef="orderNumber">
         <th mat-header-cell *matHeaderCellDef mat-sort-header> Order # </th>
-        <td mat-cell *matCellDef="let element"> <span class="badge order-number">{{ element.orderNumber }}</span> </td>
+        <td mat-cell *matCellDef="let element"> <span class="code">{{ element.orderNumber }}</span> </td>
       </ng-container>
 
       <ng-container matColumnDef="customerName">
@@ -41,7 +49,7 @@
                 [class.delivered]="element.status === 'DELIVERED'"
                 [class.cancelled]="element.status === 'CANCELLED'"
                 [class.returned]="element.status === 'RETURNED'">
-            {{ element.status }}
+            {{ element.status | titlecase }}
           </span>
         </td>
       </ng-container>
@@ -54,8 +62,13 @@
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef> Actions </th>
         <td mat-cell *matCellDef="let element">
-          <button class="icon-btn" title="View Details">👁️</button>
-          <button class="icon-btn" title="Update Status">📝</button>
+          <button *ngFor="let action of actionsFor(element)"
+                  class="row-action"
+                  [class.danger]="action.key === 'cancel'"
+                  [disabled]="busyOrderId === element.id"
+                  (click)="runAction(element, action)">
+            {{ action.label }}
+          </button>
         </td>
       </ng-container>
 
@@ -63,6 +76,8 @@
       <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="table-row"></tr>
     </table>
 
-    <mat-paginator [pageSizeOptions]="[10, 25, 50, 100]" aria-label="Select page of orders"></mat-paginator>
+    <mat-paginator [length]="totalOrders" [pageIndex]="pageIndex" [pageSize]="pageSize"
+                   [pageSizeOptions]="[10, 25, 50, 100]" (page)="onPage($event)"
+                   aria-label="Select page of orders"></mat-paginator>
   </div>
 </div>

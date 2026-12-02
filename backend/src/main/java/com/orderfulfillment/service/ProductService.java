@@ -3,6 +3,7 @@ package com.orderfulfillment.service;
 import com.orderfulfillment.dto.ProductDto;
 import com.orderfulfillment.entity.Category;
 import com.orderfulfillment.entity.Product;
+import com.orderfulfillment.exception.DuplicateResourceException;
 import com.orderfulfillment.exception.ResourceNotFoundException;
 import com.orderfulfillment.repository.CategoryRepository;
 import com.orderfulfillment.repository.ProductRepository;
@@ -19,11 +20,10 @@ public class ProductService {
     private final CategoryRepository categoryRepository;
 
     public Page<ProductDto> getProducts(String name, Long categoryId, Boolean active, Pageable pageable) {
-        // Since custom queries take time, we'll fetch all and filter for now, 
-        // or just use basic JPA methods. Given requirements, let's keep it simple.
-        // For a robust system we'd use Specification.
-        Page<Product> products = productRepository.findAll(pageable); // Placeholder for actual filtered query
-        return products.map(this::mapToDto);
+        String pattern = (name == null || name.isBlank())
+                ? "%"
+                : "%" + name.trim().toLowerCase() + "%";
+        return productRepository.search(pattern, categoryId, active, pageable).map(this::mapToDto);
     }
 
     public ProductDto getProductById(Long id) {
@@ -33,6 +33,9 @@ public class ProductService {
     }
 
     public ProductDto createProduct(ProductDto dto) {
+        if (productRepository.existsBySku(dto.getSku())) {
+            throw new DuplicateResourceException("A product with SKU " + dto.getSku() + " already exists");
+        }
         Category category = categoryRepository.findById(dto.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 
@@ -52,6 +55,10 @@ public class ProductService {
         Product product = productRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Product not found"));
                 
+        if (productRepository.existsBySkuAndIdNot(dto.getSku(), id)) {
+            throw new DuplicateResourceException("A product with SKU " + dto.getSku() + " already exists");
+        }
+
         Category category = categoryRepository.findById(dto.getCategoryId())
                 .orElseThrow(() -> new ResourceNotFoundException("Category not found"));
 

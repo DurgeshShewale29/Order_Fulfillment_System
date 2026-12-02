@@ -1,10 +1,14 @@
 package com.orderfulfillment.controller;
 
 import com.orderfulfillment.dto.ShipmentDto;
+import com.orderfulfillment.exception.ResourceNotFoundException;
+import com.orderfulfillment.service.AccessService;
+import com.orderfulfillment.service.OrderService;
 import com.orderfulfillment.service.ShipmentService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
+import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -13,6 +17,8 @@ import org.springframework.web.bind.annotation.*;
 public class ShipmentController {
 
     private final ShipmentService shipmentService;
+    private final OrderService orderService;
+    private final AccessService accessService;
 
     @PostMapping("/order/{orderId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
@@ -25,7 +31,11 @@ public class ShipmentController {
 
     @GetMapping("/order/{orderId}")
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF', 'CUSTOMER')")
-    public ResponseEntity<ShipmentDto> getShipmentByOrderId(@PathVariable Long orderId) {
+    public ResponseEntity<ShipmentDto> getShipmentByOrderId(@PathVariable Long orderId, Authentication auth) {
+        Long scoped = accessService.scopedCustomerId(auth);
+        if (scoped != null && !scoped.equals(orderService.getOrderById(orderId).getCustomerId())) {
+            throw new ResourceNotFoundException("Shipment not found for order ID " + orderId);
+        }
         return ResponseEntity.ok(shipmentService.getShipmentByOrderId(orderId));
     }
 

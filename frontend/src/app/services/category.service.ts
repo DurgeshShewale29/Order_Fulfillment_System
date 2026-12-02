@@ -25,11 +25,11 @@ export class CategoryService {
     return this.http.get<Category>(`${this.apiUrl}/${id}`);
   }
 
-  createCategory(category: Category): Observable<Category> {
+  createCategory(category: Partial<Category>): Observable<Category> {
     return this.http.post<Category>(this.apiUrl, category);
   }
 
-  updateCategory(id: number, category: Category): Observable<Category> {
+  updateCategory(id: number, category: Partial<Category>): Observable<Category> {
     return this.http.put<Category>(`${this.apiUrl}/${id}`, category);
   }
 

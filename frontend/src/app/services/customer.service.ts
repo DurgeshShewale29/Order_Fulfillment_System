@@ -23,6 +23,11 @@ export class CustomerService {
     return this.http.get<Customer[]>(this.apiUrl);
   }
 
+  /** The customer record linked to the logged-in CUSTOMER account. */
+  getMyCustomer(): Observable<Customer> {
+    return this.http.get<Customer>(`${this.apiUrl}/me`);
+  }
+
   getCustomerById(id: number): Observable<Customer> {
     return this.http.get<Customer>(`${this.apiUrl}/${id}`);
   }

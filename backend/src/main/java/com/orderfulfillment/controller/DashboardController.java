@@ -1,6 +1,7 @@
 package com.orderfulfillment.controller;
 
 import com.orderfulfillment.dto.DashboardStatsDto;
+import com.orderfulfillment.enums.OrderStatus;
 import com.orderfulfillment.repository.OrdersRepository;
 import com.orderfulfillment.repository.ProductRepository;
 import com.orderfulfillment.service.InventoryService;
@@ -24,10 +25,7 @@ public class DashboardController {
     @PreAuthorize("hasAnyRole('ADMIN', 'STAFF')")
     public ResponseEntity<DashboardStatsDto> getStats() {
         long totalOrders = ordersRepository.count();
-        // Just a simple approximation for pending orders. Real system would use a custom query.
-        long pendingOrders = ordersRepository.findAll().stream()
-                .filter(o -> o.getStatus().name().equals("PENDING"))
-                .count();
+        long pendingOrders = ordersRepository.countByStatus(OrderStatus.PENDING);
         long totalProducts = productRepository.count();
         long lowStockAlerts = inventoryService.getLowStock(10).size();
 

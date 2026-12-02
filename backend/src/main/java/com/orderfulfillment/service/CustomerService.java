@@ -2,6 +2,7 @@ package com.orderfulfillment.service;
 
 import com.orderfulfillment.dto.CustomerDto;
 import com.orderfulfillment.entity.Customer;
+import com.orderfulfillment.exception.DuplicateResourceException;
 import com.orderfulfillment.exception.ResourceNotFoundException;
 import com.orderfulfillment.repository.CustomerRepository;
 import lombok.RequiredArgsConstructor;
@@ -27,6 +28,10 @@ public class CustomerService {
     }
 
     public CustomerDto createCustomer(CustomerDto dto) {
+        dto.setEmail(normalizeEmail(dto.getEmail()));
+        customerRepository.findByEmail(dto.getEmail()).ifPresent(existing -> {
+            throw new DuplicateResourceException("A customer with email " + dto.getEmail() + " already exists");
+        });
         Customer customer = Customer.builder()
                 .name(dto.getName())
                 .email(dto.getEmail())
@@ -39,6 +44,12 @@ public class CustomerService {
     public CustomerDto updateCustomer(Long id, CustomerDto dto) {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
+        dto.setEmail(normalizeEmail(dto.getEmail()));
+        customerRepository.findByEmail(dto.getEmail())
+                .filter(existing -> !existing.getId().equals(id))
+                .ifPresent(existing -> {
+                    throw new DuplicateResourceException("A customer with email " + dto.getEmail() + " already exists");
+                });
         customer.setName(dto.getName());
         customer.setEmail(dto.getEmail());
         customer.setPhone(dto.getPhone());
@@ -50,6 +61,11 @@ public class CustomerService {
         Customer customer = customerRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Customer not found"));
         customerRepository.delete(customer);
+    }
+
+    /** Emails are stored trimmed and lower-case so "A@x.com" and "a@x.com" are the same customer. */
+    private String normalizeEmail(String email) {
+        return email == null ? null : email.trim().toLowerCase();
     }
 
     private CustomerDto mapToDto(Customer customer) {

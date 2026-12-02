@@ -1,87 +1,371 @@
-@import '@angular/material/prebuilt-themes/purple-green.css';
+@use '@angular/material' as mat;
 
-/* Custom Modern Aesthetics - Dark Theme */
+// Material theme built from the app's own accent colour, so Material components
+// (paginator, sort arrows, dialogs, focus rings) match the rest of the UI.
+$app-blue: (
+  50: #e8eef8,
+  100: #c5d4ec,
+  200: #9fb7df,
+  300: #7899d1,
+  400: #5b82c7,
+  500: #1f4b99,
+  600: #1b4489,
+  700: #163877,
+  800: #122c60,
+  900: #0c1f45,
+  A100: #82a4e6,
+  A200: #4f7fd8,
+  A400: #2c62c5,
+  A700: #1f4b99,
+  contrast: (
+    50: rgba(0, 0, 0, 0.87),
+    100: rgba(0, 0, 0, 0.87),
+    200: rgba(0, 0, 0, 0.87),
+    300: rgba(0, 0, 0, 0.87),
+    400: rgba(0, 0, 0, 0.87),
+    500: #fff,
+    600: #fff,
+    700: #fff,
+    800: #fff,
+    900: #fff,
+    A100: rgba(0, 0, 0, 0.87),
+    A200: #fff,
+    A400: #fff,
+    A700: #fff
+  )
+);
+
+@include mat.core();
+
+$app-theme: mat.define-light-theme((
+  color: (
+    primary: mat.define-palette($app-blue),
+    accent: mat.define-palette($app-blue, A400),
+    warn: mat.define-palette(mat.$red-palette, 700)
+  ),
+  typography: mat.define-typography-config($font-family: "'Inter', 'Segoe UI', sans-serif"),
+  density: 0
+));
+
+@include mat.all-component-themes($app-theme);
+
 :root {
-  --primary-color: #7b1fa2;
-  --secondary-color: #69f0ae;
-  --background-color: #121212;
-  --surface-color: #1e1e1e;
-  --text-primary: #ffffff;
-  --text-secondary: #b3b3b3;
-  --glass-bg: rgba(30, 30, 30, 0.7);
-  --glass-border: rgba(255, 255, 255, 0.1);
-  --error-color: #ff5252;
+  --bg: #f3f4f6;
+  --surface: #ffffff;
+  --sidebar: #1b2330;
+  --border: #e5e7eb;
+  --border-strong: #d1d5db;
+  --text: #1a1d23;
+  --text-muted: #5c6570;
+  --accent: #1f4b99;
+  --accent-hover: #183e80;
+  --danger: #b42318;
+  --radius: 8px;
+  --shadow: 0 1px 2px rgba(16, 24, 40, 0.05), 0 1px 3px rgba(16, 24, 40, 0.04);
 }
+
+* { box-sizing: border-box; }
 
 body {
   margin: 0;
-  font-family: 'Inter', 'Roboto', 'Helvetica Neue', sans-serif;
-  background-color: var(--background-color);
-  color: var(--text-primary);
-  background-image: radial-gradient(circle at 15% 50%, rgba(123, 31, 162, 0.15), transparent 25%),
-                    radial-gradient(circle at 85% 30%, rgba(105, 240, 174, 0.1), transparent 25%);
-  min-height: 100vh;
-  background-attachment: fixed;
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
 }
 
-/* Glassmorphism Utilities */
-.glass-card {
-  background: var(--glass-bg);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  border: 1px solid var(--glass-border);
-  border-radius: 16px;
-  box-shadow: 0 4px 30px rgba(0, 0, 0, 0.5);
-  transition: transform 0.3s ease, box-shadow 0.3s ease;
-}
-
-.glass-card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.7);
-}
-
-/* Typography */
-h1, h2, h3, h4, h5, h6 {
-  margin-top: 0;
+h1, h2, h3, h4 {
+  margin: 0;
   font-weight: 600;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.01em;
+  color: var(--text);
 }
 
-/* Material Overrides */
-.mat-mdc-card {
-  background: var(--surface-color) !important;
-  color: var(--text-primary) !important;
+button, input, select, textarea {
+  font-family: inherit;
 }
 
-.mat-mdc-table {
-  background: transparent !important;
+/* mat-typography turns ligatures off, which prints icon names instead of glyphs. */
+.material-icons {
+  font-family: 'Material Icons';
+  font-weight: normal;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  -webkit-font-feature-settings: 'liga';
+  font-variant-ligatures: normal;
+  display: inline-block;
 }
+
+a { color: var(--accent); }
+
+/* Page shell */
+.page {
+  width: 100%;
+}
+
+.page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 16px;
+  margin-bottom: 20px;
+
+  h1, h2 {
+    font-size: 22px;
+    line-height: 1.3;
+  }
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+/* Surfaces. */
+.panel {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.table-container {
+  overflow-x: auto;
+}
+
+table { width: 100%; }
+
+.table-row:hover {
+  background: #f8fafc;
+}
+
+.text-right { text-align: right; }
+
+.code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  font-size: 13.5px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  background: transparent;
+  color: var(--text);
+
+  .material-icons { font-size: 18px; }
+
+  &:disabled {
+    opacity: 0.55;
+    cursor: default;
+  }
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+
+  &:hover:not(:disabled) { background: var(--accent-hover); }
+}
+
+.btn-secondary {
+  background: var(--surface);
+  border-color: var(--border-strong);
+  color: var(--text);
+
+  &:hover:not(:disabled) { background: #f8fafc; }
+}
+
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+
+  .material-icons { font-size: 18px; }
+
+  &:hover { background: #eef2f6; color: var(--text); }
+
+  &.delete:hover { background: #fdecec; color: var(--danger); }
+}
+
+.row-action {
+  height: 28px;
+  margin: 0 6px 0 0;
+  padding: 0 10px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: #fff;
+  color: var(--text);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+
+  &:hover:not(:disabled) { background: #f8fafc; }
+
+  &.danger {
+    color: var(--danger);
+    border-color: #f3c2bd;
+    background: #fff;
+  }
+
+  &:disabled { opacity: 0.5; cursor: default; }
+}
+
+/* Status */
+.status-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  background: #eef2f6;
+  color: #3f4854;
+
+  &.pending, &.low-stock { background: #fbf1d8; color: #8a5a00; }
+  &.confirmed, &.packed { background: #e7eefb; color: #1f4b99; }
+  &.shipped { background: #ece9f8; color: #4c3d8f; }
+  &.delivered, &.in-stock, &.success { background: #e5f4ea; color: #1b7a3a; }
+  &.cancelled, &.returned, &.out-of-stock, &.error { background: #fdecec; color: #b42318; }
+}
+
+/* Forms */
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-bottom: 14px;
+
+  label {
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text);
+  }
+}
+
+input[type='text'],
+input[type='email'],
+input[type='password'],
+input[type='number'],
+select,
+textarea {
+  width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--text);
+  font-size: 14px;
+
+  &::placeholder { color: #98a1ad; }
+
+  &:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(31, 75, 153, 0.15);
+  }
+}
+
+select option { background: #fff; color: var(--text); }
+
+.field-error {
+  color: var(--danger);
+  font-size: 12px;
+}
+
+/* Loading */
+.loading-overlay {
+  position: absolute;
+  inset: 0;
+  background: rgba(255, 255, 255, 0.72);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 2;
+}
+
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 2px solid #e5e7eb;
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  display: inline-block;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Material */
+.mat-mdc-table { background: transparent !important; }
+
+.mat-mdc-header-row { background: #f8fafc; }
 
 .mat-mdc-header-cell {
-  color: var(--secondary-color) !important;
-  font-weight: bold;
+  color: var(--text-muted) !important;
+  font-size: 11.5px !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  border-bottom-color: var(--border) !important;
 }
 
 .mat-mdc-cell {
-  color: var(--text-primary) !important;
+  color: var(--text) !important;
+  border-bottom-color: var(--border) !important;
+  font-size: 13.5px;
 }
 
 .mat-mdc-paginator {
   background: transparent !important;
-  color: var(--text-primary) !important;
+  color: var(--text-muted) !important;
+  border-top: 1px solid var(--border);
 }
 
-/* Layout Utilities */
-.container {
-  padding: 24px;
-  max-width: 1400px;
-  margin: 0 auto;
+.mat-mdc-dialog-container .mdc-dialog__surface {
+  background: #fff !important;
+  border-radius: 10px !important;
 }
 
-.page-title {
-  font-size: 2rem;
-  margin-bottom: 24px;
-  background: linear-gradient(90deg, var(--secondary-color), #4dabf5);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
+.mat-mdc-dialog-title {
+  font-size: 16px !important;
+  font-weight: 600 !important;
+  color: var(--text) !important;
+}
+
+.mat-mdc-snack-bar-container {
+  --mdc-snackbar-container-color: #1b2330;
+  --mat-snack-bar-button-color: #c5d4ff;
+  --mdc-snackbar-supporting-text-color: #f3f4f6;
 }

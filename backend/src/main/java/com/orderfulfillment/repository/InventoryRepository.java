@@ -19,6 +19,14 @@ public interface InventoryRepository extends JpaRepository<Inventory, Long> {
     Optional<Inventory> findByProductIdAndWarehouseIdForUpdate(@Param("productId") Long productId, @Param("warehouseId") Long warehouseId);
     
     List<Inventory> findByProductIdAndWarehouseId(Long productId, Long warehouseId);
+
+    List<Inventory> findByProductId(Long productId);
+
+    List<Inventory> findByWarehouseId(Long warehouseId);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT i FROM Inventory i WHERE i.id = :id")
+    Optional<Inventory> findByIdForUpdate(@Param("id") Long id);
     
     @Query("SELECT i FROM Inventory i WHERE (i.quantityAvailable - i.reservedQuantity) < :threshold")
     List<Inventory> findLowStock(@Param("threshold") int threshold);

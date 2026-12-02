@@ -19,6 +19,8 @@ export interface Order {
   status: string;
   totalAmount: number;
   createdAt: string;
+  shippingAddress?: string;
+  cancellationReason?: string;
   items: OrderItem[];
 }
 
@@ -36,13 +38,15 @@ export class OrderService {
 
   constructor(private http: HttpClient) { }
 
-  getOrders(page = 0, size = 10, customerId?: number, status?: string): Observable<any> {
+  /** `sort` uses Spring's format, e.g. `createdAt,desc`. */
+  getOrders(page = 0, size = 10, customerId?: number, status?: string, sort?: string): Observable<any> {
     let params = new HttpParams()
       .set('page', page.toString())
       .set('size', size.toString());
-      
+
     if (customerId) params = params.set('customerId', customerId.toString());
     if (status) params = params.set('status', status);
+    if (sort) params = params.set('sort', sort);
 
     return this.http.get<any>(this.apiUrl, { params });
   }
